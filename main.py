@@ -19,9 +19,11 @@ raw bytes with no per-cell Python loop: '#' is 0x23, and the open cells
 '.', 'S', 'E' are exactly the ones with bit 2 or bit 4 set, so the open
 mask is ((raw >> 2) | raw) masked to bit 2 of every byte.
 
-I/O: in grading the program reads /input/<id>.in and writes
-/output/<id>.out; with no /input directory it reads stdin and prints the
-answers to stdout (the listing's sample check).
+I/O: in grading the program reads the batch from the input directory
+(/input, or MAKEFUN_INPUT_DIR where the harness provides it) and writes
+answers to the output directory (/output, or MAKEFUN_OUTPUT_DIR); with
+neither input directory present it reads stdin and prints the answers to
+stdout (the listing's sample check).
 """
 
 import os
@@ -138,20 +140,22 @@ def solve(data):
 
 
 def main():
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     case = None
-    if os.path.isdir("/input"):
+    if os.path.isdir(in_dir):
         try:
-            found = [n for n in os.listdir("/input") if n.endswith(".in")]
+            found = [n for n in os.listdir(in_dir) if n.endswith(".in")]
         except OSError:
             found = []
         if found:
             case = found[0]
     if case is not None:
-        with open("/input/" + case, "rb") as fh:
+        with open(os.path.join(in_dir, case), "rb") as fh:
             data = fh.read()
         result = solve(data)
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/" + case[:-3] + ".out", "wb") as fh:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, case[:-3] + ".out"), "wb") as fh:
             fh.write(("\n".join(result) + "\n").encode())
     else:
         data = sys.stdin.buffer.read()
